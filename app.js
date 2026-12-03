@@ -15,7 +15,6 @@
   };
   var S = null; // session
   var deferredInstall = null;
-  var sheetCat = "All";
 
   var ICONS = {
     pin: '<path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
@@ -24,8 +23,7 @@
     cart: '<path d="M3 4h2l2.2 11h10.6L20 7H6"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',
     wallet: '<path d="M3 7a2 2 0 012-2h13v4"/><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="16.5" cy="13.5" r="1.2"/>',
     chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
-    map: '<path d="M9 4L3 6.5v13L9 17l6 3 6-2.5v-13L15 7z"/><path d="M9 4v13M15 7v13"/>',
-    sheet: '<rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M3 9h18M3 15h18M9 9v12"/>'
+    map: '<path d="M9 4L3 6.5v13L9 17l6 3 6-2.5v-13L15 7z"/><path d="M9 4v13M15 7v13"/>'
   };
   function icon(name, color, size) {
     return '<svg width="' + (size || 22) + '" height="' + (size || 22) + '" viewBox="0 0 24 24" fill="none" stroke="' + color + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || "") + "</svg>";
@@ -35,7 +33,6 @@
   function toast(m) { var t = $("toast"); t.textContent = m; t.classList.remove("hidden"); clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.add("hidden"); }, 3200); }
   function appById(id) { return CFG.apps.filter(function (a) { return a.id === id; })[0]; }
   function originOf(u) { try { return new URL(u, location.href).origin; } catch (e) { return null; } }
-  function isGuestUser() { return !!(S && (S.guest || (CFG.guest && String(S.employee_id || "").toUpperCase() === String(CFG.guest.id || "").toUpperCase()))); }
 
   /* ---------- session ---------- */
   function load() { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; } }
@@ -126,34 +123,16 @@
     var live = a.status === "live";
     var tag = live ? '<span class="chip ok">Live</span>' : '<span class="chip">Coming soon</span>';
     var inner = '<div class="row"><span class="ic" style="background:' + a.tint + '">' + icon(a.icon, a.color) + "</span>" + tag + "</div>" +
-      "<div><div class="nm">" + esc(a.name) + '</div><div class="ds">' + esc(a.desc) + "</div></div>" +
+      "<div><div class=\"nm\">" + esc(a.name) + '</div><div class="ds">' + esc(a.desc) + "</div></div>" +
       (live ? '<div class="open">Open <span>→</span></div>' : "");
     return live
       ? '<a class="card beam rise" style="--i:' + i + '" href="#/app/' + a.id + '">' + inner + "</a>"
       : '<div class="card soon rise" style="--i:' + i + '">' + inner + "</div>";
   }
 
-  function sheetTile(sh, i) {
-    var cat = sh.category ? '<span class="chip sc-cat">' + esc(sh.category) + "</span>" : "";
-    var inner = '<div class="row"><span class="ic" style="background:' + (sh.tint || "#e4f4ee") + '">' + icon(sh.icon || "sheet", sh.color || "#0f766e", 20) + "</span>" + cat + "</div>" +
-      '<div><div class="nm">' + esc(sh.name) + '</div><div class="ds">' + esc(sh.desc) + "</div></div>" +
-      '<div class="open sc-open">Open sheet <span>↗</span></div>';
-    return '<a class="card scard beam rise" style="--i:' + i + '" href="' + esc(sh.url) + '" target="_blank" rel="noopener noreferrer">' + inner + "</a>";
-  }
-
-  function filterSheets(q) {
-    if (isGuestUser()) return [];
-    var all = Array.isArray(CFG.sheets) ? CFG.sheets : [];
-    return all.filter(function (sh) {
-      return !q || (sh.name + " " + (sh.desc || "") + " " + (sh.category || "")).toLowerCase().indexOf(q) > -1;
-    });
-  }
-
   function renderHome(filter) {
     var q = (filter || "").toLowerCase();
     var list = CFG.apps.filter(function (a) { return !q || (a.name + " " + a.desc).toLowerCase().indexOf(q) > -1; });
-    var allSheets = isGuestUser() ? [] : (Array.isArray(CFG.sheets) ? CFG.sheets : []);
-    var matchedSheets = filterSheets(q);
     var h = new Date().getHours();
     var hello = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
     var first = String(S.employee_name || "").split(" ")[0];
@@ -163,40 +142,14 @@
       '<div class="eyebrow rise">DCC SUPPLY CHAIN &amp; DISTRIBUTION</div>' +
       '<h1 class="rise" style="--i:1">' + esc(hello) + (first ? ",<br>" + esc(first) + "." : ".") + "</h1>" +
       '<p class="sub rise" style="--i:2">' + (S.guest ? "A look at the DCC systems, all in one place. Open any app to explore it." : "Every company app in one place. You are already signed in, so open any app and start working.") + '</p></section>';
-    if (!list.length && !matchedSheets.length) html += '<div class="empty">No app or sheet matches that.</div>';
-    if (live.length) html += '<div class="sec"><b>Your apps</b><span class="mut" style="font-size:13px">' + live.length + " available</span></div><div class="grid">" + live.map(tile).join("") + "</div>";
-
-    if (!isGuestUser() && matchedSheets.length) {
-      var cats = ["All"];
-      allSheets.forEach(function (sh) { if (sh.category && cats.indexOf(sh.category) === -1) cats.push(sh.category); });
-      if (cats.indexOf(sheetCat) === -1) sheetCat = "All";
-      var visibleSheets = sheetCat === "All" ? matchedSheets : matchedSheets.filter(function (sh) { return sh.category === sheetCat; });
-      html += '<div class="sec"><b>Sheets</b><span class="mut" style="font-size:13px">' + visibleSheets.length + " available</span></div>";
-      if (cats.length > 2 && allSheets.length > 3) {
-        html += '<div class="schips" role="tablist" aria-label="Sheet categories">' + cats.map(function (c) {
-          return '<button type="button" class="schip' + (sheetCat === c ? " on" : "") + '" data-scat="' + esc(c) + '">' + esc(c) + "</button>";
-        }).join("") + "</div>";
-      }
-      if (visibleSheets.length) {
-        html += '<div class="grid">' + visibleSheets.map(function (sh, i) { return sheetTile(sh, i + live.length); }).join("") + "</div>";
-      } else {
-        html += '<div class="empty" style="padding:20px 0">No sheets in this category match your search.</div>';
-      }
-      html += '<div class="snote">Opens in Google Sheets. Use your company Google account.</div>';
-    }
-
-    if (soon.length) html += '<div class="sec"><b>On the way</b></div><div class="grid">' + soon.map(function (a, i) { return tile(a, i + live.length + matchedSheets.length); }).join("") + "</div>";
+    if (!list.length) html += '<div class="empty">No app matches that.</div>';
+    if (live.length) html += '<div class="sec"><b>Your apps</b><span class="mut" style="font-size:13px">' + live.length + " available</span></div><div class=\"grid\">" + live.map(tile).join("") + "</div>";
+    if (soon.length) html += '<div class="sec"><b>On the way</b></div><div class="grid">' + soon.map(function (a, i) { return tile(a, i + live.length); }).join("") + "</div>";
     html += '<div class="panel beam" id="installCard" style="margin-top:46px;' + (deferredInstall ? "" : "display:none") + '"><div style="flex:1;min-width:220px"><b>Install Atles on this device</b><div class="ds">Opens like a normal app, with its own icon. Works on PC and phone.</div></div><button class="btn" id="installBtn" type="button">Install</button></div>';
     html += '<div class="foot"><span>' + (S.guest ? "Guest preview" : "Signed in as " + esc(S.employee_name || "") + " · " + esc(S.employee_id || "")) + "</span></div>";
     $("view").innerHTML = html;
     var ib = $("installBtn");
     if (ib) ib.onclick = doInstall;
-    Array.prototype.forEach.call($("view").querySelectorAll("[data-scat]"), function (btn) {
-      btn.addEventListener("click", function () {
-        sheetCat = btn.getAttribute("data-scat") || "All";
-        renderHome($("gs").value);
-      });
-    });
   }
 
   function openFrame(id) {
@@ -347,13 +300,7 @@
   $("signOut").addEventListener("click", signOut);
   $("gs").addEventListener("input", function () { renderHome($("gs").value); });
   $("gs").addEventListener("keydown", function (e) {
-    if (e.key === "Enter") {
-      var q = $("gs").value.toLowerCase();
-      var a = CFG.apps.filter(function (x) { return x.status === "live" && (x.name + " " + x.desc).toLowerCase().indexOf(q) > -1; })[0];
-      if (a) { location.hash = "#/app/" + a.id; return; }
-      var sh = filterSheets(q)[0];
-      if (sh && sh.url) window.open(sh.url, "_blank", "noopener,noreferrer");
-    }
+    if (e.key === "Enter") { var a = CFG.apps.filter(function (x) { return x.status === "live" && (x.name + " " + x.desc).toLowerCase().indexOf($("gs").value.toLowerCase()) > -1; })[0]; if (a) location.hash = "#/app/" + a.id; }
   });
   document.addEventListener("keydown", function (e) {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k" && S) { e.preventDefault(); if (location.hash.indexOf("#/app/") === 0) location.hash = "#/home"; setTimeout(function () { $("gs").focus(); }, 30); }
