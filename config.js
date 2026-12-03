@@ -18,5 +18,14 @@ window.ATLAS_CONFIG = {
     { id: "purchase", name: "Purchase FMS", desc: "Purchase orders and follow-ups.", url: "", status: "soon", icon: "cart", tint: "#efefea", color: "#8a8a93" },
     { id: "collections", name: "Collections", desc: "Who owes what, and who to call.", url: "", status: "soon", icon: "wallet", tint: "#efefea", color: "#8a8a93" },
     { id: "brand", name: "Brand portal", desc: "Each brand sees only its own sales.", url: "https://dcc-brandview.vercel.app", status: "live", icon: "chart", tint: "#eee9fb", color: "#7c3aed" }
+  ],
+
+  // Company Google Sheets listed on the home screen (hidden from GUEST login).
+  // Add a new sheet by adding one line below.
+  sheets: [
+    { id: "master-sales", name: "Master Sales Report", desc: "Consolidated daily and monthly sales tracking across channels.", url: "https://docs.google.com/spreadsheets/d/1M8QqKD68o2sxYppiQDs6-eqzI3Z75an4uuvp_3pnnHA/edit?gid=1214410129#gid=1214410129", category: "Sales", icon: "sheet", tint: "#e4f4ee", color: "#0f766e" },
+    { id: "sfa-tally-br", name: "SFA vs Tally BR", desc: "Reconciliation between SFA sales entries and Tally books.", url: "https://docs.google.com/spreadsheets/d/1qiMCGcTXLPk76Cc1ahm93zWAtm3HborVhz_4GkxndHY/edit?gid=664678147#gid=664678147", category: "Sales", icon: "sheet", tint: "#e4f1ef", color: "#0b6b3f" },
+    { id: "master-stock", name: "Master Stock Report", desc: "Live warehouse inventory levels and stock movement summary.", url: "https://docs.google.com/spreadsheets/d/1dDVvZymXxgAWUeAZdMe6fA0xqyyw0636PVUzCnVBxGg/edit?gid=1517118478#gid=1517118478", category: "Stock", icon: "sheet", tint: "#fdf0dc", color: "#b45309" },
+    { id: "po-appointment", name: "PO Details and Appointment Hot Data", desc: "Purchase order status and delivery appointment schedules.", url: "https://docs.google.com/spreadsheets/d/1eL3BvaWw3TVtUjLMP5OY8KjrDwMhzq5YdLXKI5o9P2E/edit?gid=1457802925#gid=1457802925", category: "Purchase", icon: "sheet", tint: "#fdecef", color: "#c8102e" }
   ]
 };

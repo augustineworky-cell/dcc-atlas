@@ -185,3 +185,15 @@ body{background:#0e0908;color:var(--ink)}
 .lnk{background:none;border:0;padding:4px 0;color:var(--mute);font:500 13px Inter;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .lnk:hover{color:var(--ink)}
 .err{color:#ff9aa6}
+
+/* Sheets section */
+.scard{min-height:172px;border-style:solid;background:rgba(22,14,12,.68)}
+.scard .ic{width:42px;height:42px;border-radius:12px}
+.scard:hover .open span{transform:translate(2px,-2px)}
+.sc-cat{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.03em;background:rgba(233,201,195,.09);border:1px solid rgba(233,201,195,.18);color:var(--ink2)}
+.sc-open{color:#a6e3c5}
+.schips{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 16px}
+.schip{height:30px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:rgba(22,14,12,.55);color:var(--mute);font:500 12.5px Inter;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.schip:hover{color:var(--ink);border-color:rgba(233,201,195,.38)}
+.schip.on{background:#f6e6e1;color:#3a312d;border-color:#f6e6e1}
+.snote{margin-top:12px;font-size:12.5px;color:var(--mute);text-shadow:0 1px 14px rgba(0,0,0,.5)}
