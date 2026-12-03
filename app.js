@@ -126,7 +126,7 @@
     var live = a.status === "live";
     var tag = live ? '<span class="chip ok">Live</span>' : '<span class="chip">Coming soon</span>';
     var inner = '<div class="row"><span class="ic" style="background:' + a.tint + '">' + icon(a.icon, a.color) + "</span>" + tag + "</div>" +
-      "<div><div class="nm">" + esc(a.name) + '</div><div class="ds">' + esc(a.desc) + "</div></div>" +
+      "<div><div class=\"nm\">" + esc(a.name) + '</div><div class="ds">' + esc(a.desc) + "</div></div>" +
       (live ? '<div class="open">Open <span>→</span></div>' : "");
     return live
       ? '<a class="card beam rise" style="--i:' + i + '" href="#/app/' + a.id + '">' + inner + "</a>"
@@ -164,7 +164,7 @@
       '<h1 class="rise" style="--i:1">' + esc(hello) + (first ? ",<br>" + esc(first) + "." : ".") + "</h1>" +
       '<p class="sub rise" style="--i:2">' + (S.guest ? "A look at the DCC systems, all in one place. Open any app to explore it." : "Every company app in one place. You are already signed in, so open any app and start working.") + '</p></section>';
     if (!list.length && !matchedSheets.length) html += '<div class="empty">No app or sheet matches that.</div>';
-    if (live.length) html += '<div class="sec"><b>Your apps</b><span class="mut" style="font-size:13px">' + live.length + " available</span></div><div class="grid">" + live.map(tile).join("") + "</div>";
+    if (live.length) html += '<div class="sec"><b>Your apps</b><span class="mut" style="font-size:13px">' + live.length + " available</span></div><div class=\"grid\">" + live.map(tile).join("") + "</div>";
 
     if (!isGuestUser() && matchedSheets.length) {
       var cats = ["All"];
